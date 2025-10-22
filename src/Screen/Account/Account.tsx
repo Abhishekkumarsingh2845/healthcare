@@ -30,7 +30,8 @@ const Account = () => {
     <View style={styles.container}>
       {/* Header */}
      <CustomHeader title="Account"
-     titleStyle={styles.headerTitle}/>
+     showBackArrow
+    titleStyle={{fontFamily:FontConstants.SemiBold,fontSize:moderateScale(16)}}/>
 
       {/* Profile Section */}
       <View style={styles.profileContainer}>

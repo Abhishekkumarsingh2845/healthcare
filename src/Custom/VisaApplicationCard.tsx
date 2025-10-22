@@ -47,19 +47,20 @@ const VisaApplicationCard: React.FC<VisaApplicationCardProps> = ({
   };
 
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={onTitle}>
       {/* Header */}
       <View style={styles.header}>
         {/* Left side: Flag + Info */}
         <View style={styles.leftBlock}>
           <View style={styles.flagContainer}>{flag}</View>
           <View style={styles.textBlock}>
-            <TouchableOpacity onPress={onTitle}>
+
             <Text style={styles.title}>{title}</Text>
-            </TouchableOpacity>
-            <Text style={styles.appId}>
-              Application ID: <Text style={styles.appIdValue}>{applicationId}</Text>
-            </Text>
+            
+          <View style={{ flexDirection: "row", flexWrap: "nowrap" }}>
+  <Text style={styles.appIdLabel}>Application ID: </Text>
+  <Text style={styles.appIdValue}>{applicationId}</Text>
+</View>
 
             {/* Application variant */}
             {variant === 'application' && steps !== undefined && (
@@ -83,8 +84,8 @@ const VisaApplicationCard: React.FC<VisaApplicationCardProps> = ({
     {/* Amount */}
     <Text style={styles.amount}>{amount}</Text>
 
-    {/* Divider */}
-    <View style={styles.divider} />
+  
+   
 
     {/* Dates */}
     <Text style={styles.date}>
@@ -107,24 +108,40 @@ const VisaApplicationCard: React.FC<VisaApplicationCardProps> = ({
           <Text style={[styles.statusText, { color: statusTextColor[status] }]}>{status}</Text>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
     borderRadius: 10,
-    padding: 16,
-    marginVertical: 8,
+  width:deviceWidth*0.9,
+    marginVertical: 12,
     backgroundColor: "#fff",
     borderWidth: 1,
-    borderColor: "#E0E0E0",
+    borderColor: "#C4C8CB",
+    padding:10
+   
+  
+  
   },
   divider: {
   height: 1,
   backgroundColor: '#E0E0E0',
   marginVertical: 6,
    width: '100%', // thoda gap upar niche
+},
+appIdLabel: {
+  fontSize: moderateScale(12),
+  fontFamily: FontConstants.Regular,
+  color: "#555",
+},
+
+appIdValue: {
+  fontSize: moderateScale(12),
+  fontFamily: FontConstants.Regular,
+  color: color.normalBlack,
+  flexShrink: 0,   // kabhi cut na ho
 },
 
   header: {
@@ -155,20 +172,17 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: FontConstants.Medium,
-    fontSize: moderateScale(16),
+    fontSize: 14,
     color: color.normalBlack,
     marginBottom: 2,
   },
-  appIdValue: {
-    fontSize: moderateScale(14),
-    color: color.normalBlack,
-    fontFamily: FontConstants.Regular,
-  },
+
   appId: {
-    fontSize: moderateScale(14),
-    fontFamily: FontConstants.Regular,
-    color: "#555",
-    marginBottom: 2,
+   
+  fontSize: moderateScale(10),
+  fontFamily: FontConstants.Regular,
+  color: "#555",
+  marginBottom: 2,
   },
   date: {
     fontSize: moderateScale(12),
@@ -176,9 +190,12 @@ const styles = StyleSheet.create({
     color: '#6C757D',
   },
   statusContainer: {
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 14,
+    paddingHorizontal: 6,
+   
+    borderRadius: 20,
+
+   
+    
   },
   statusText: {
     fontSize: moderateScale(12),

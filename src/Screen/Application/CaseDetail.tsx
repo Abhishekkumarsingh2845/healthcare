@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
 import { FontConstants } from "../../utils/fonts";
-import { moderateScale } from "react-native-size-matters";
+import { moderateScale, scale } from "react-native-size-matters";
 import CustomHeader from "../../Custom/CustomHeader";
 import WrapperComponent from "../../Component/WrapperComponent";
 
@@ -14,6 +14,8 @@ import CaseManagerCard from "../../Custom/CaseManagerCard";
 import DocumentUpload from '../../assets/images/DocumentUpload.svg'
 import Right from '../../assets/images/NotificationRight.svg'
 import UploadProgress from '../../assets/images/ProgressUpload.svg'
+import  PaymentIcon from '../../assets/images/PaymentIcon.svg'
+import { deviceWidth } from "../../utils/responsive";
 
 
 const CaseDetail = () => {
@@ -40,18 +42,32 @@ const CaseDetail = () => {
         />
 
         {/* Payment Required */}
-        <View style={styles.paymentCard}>
-          <Text style={styles.paymentTitle}>Payment Required</Text>
-          <Text style={styles.paymentDesc}>
-            Complete payment to proceed with your application
-          </Text>
-          <View style={styles.paymentRow}>
-            <Text style={styles.paymentAmount}>$160.00</Text>
-            <TouchableOpacity style={styles.payNowBtn}>
-              <Text style={styles.payNowText}>Pay Now</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+ <View style={styles.paymentCard}>
+  <View style={styles.paymentHeader}>
+    {/* Icon */}
+    <PaymentIcon width={28} style={{ marginRight: 12 }} />
+
+    {/* Right Side: Texts */}
+    <View style={{ flex: 1 }}>
+      {/* Title */}
+      <Text style={styles.paymentTitle}>Payment Required</Text>
+
+      {/* Description */}
+      <Text style={styles.paymentDesc}>
+        Complete payment to proceed with your application
+      </Text>
+
+      {/* Price + Button Row */}
+      <View style={styles.paymentRow}>
+        <Text style={styles.paymentAmount}>$160.00</Text>
+        <TouchableOpacity style={styles.payNowBtn}>
+          <Text style={styles.payNowText}>Pay Now</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+</View>
+
 
         {/* Application Progress */}
        
@@ -177,46 +193,59 @@ export default CaseDetail;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff", padding: 16 },
 
-  paymentCard: {
-    padding: 16,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#E0E0E0",
-    marginBottom: 20,
-  },
-  paymentTitle: {
-    fontSize: 15,
-    fontFamily: FontConstants.Medium,
-    color: "#000",
-    marginBottom: 4,
-  },
-  paymentDesc: {
-    fontSize: 13,
-    fontFamily: FontConstants.Regular,
-    color: "#555",
-    marginBottom: 12,
-  },
-  paymentRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  paymentAmount: {
-    fontSize: 16,
-    fontFamily: FontConstants.SemiBold,
-    color: "#000",
-  },
-  payNowBtn: {
-    backgroundColor: "#263741",
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-  },
-  payNowText: {
-    fontSize: 14,
-    color: "#fff",
-    fontFamily: FontConstants.Medium,
-  },
+paymentCard: {
+  borderRadius: 10,
+  borderWidth: 1,
+  borderColor: "#E0E0E0",
+  marginBottom: 20,
+  backgroundColor: "#fff",
+  width: deviceWidth * 0.95,
+  paddingHorizontal: 20,
+  paddingVertical: 20,
+},
+
+paymentHeader: {
+  flexDirection: "row",
+  alignItems: "flex-start", // icon top align with text block
+},
+
+paymentTitle: {
+  fontSize: 16,
+  fontWeight: "600",
+  color: "#000",
+},
+
+paymentDesc: {
+  fontSize: 14,
+  color: "#6B6B6B",
+  marginTop: 2,
+},
+
+paymentRow: {
+  flexDirection: "row",
+  justifyContent: "space-between",
+  alignItems: "center",
+  marginTop: 10, // desc ke neeche gap
+},
+
+paymentAmount: {
+  fontSize: 16,
+  fontFamily: FontConstants.SemiBold,
+  color: "#000",
+},
+
+payNowBtn: {
+  backgroundColor: "#263741",
+  borderRadius: 8,
+  paddingVertical: 6,
+  paddingHorizontal: 14,
+},
+
+payNowText: {
+  fontSize: 14,
+  color: "#fff",
+  fontFamily: FontConstants.Medium,
+},
 
   sectionTitle: {
     fontSize: 15,

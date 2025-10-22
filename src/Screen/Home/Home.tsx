@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   FlatList,
   Dimensions,
+  Image,
+  ActivityIndicator,
 } from "react-native";
 
 import BellIcon from "../../assets/images/NotificationBell.svg";
@@ -18,6 +20,11 @@ import WrapperComponent from "../../Component/WrapperComponent";
 import { useNavigation } from "@react-navigation/native";
 import { AppRoutes } from "../../Navigation/AppRoutes";
 import Clock from '../../assets/images/Clock.svg'
+import { useSelector } from "react-redux";
+import { RootState } from "../../Redux/store";
+import { useQuery } from "@tanstack/react-query";
+import { getBanner } from "../../Api/Home/home";
+
 
 const { width } = Dimensions.get("window");
 
@@ -56,48 +63,68 @@ const newsData = [
 
 const Home = () => {
   const navigation = useNavigation();
+  const user = useSelector((state: RootState) => state.auth.user);
 
-  const renderCard = ({ item }: any) => {
-    const Icon = item.image;
+  const { data: bannerData, isLoading, error } = useQuery({
+    queryKey: ["banner"],
+    queryFn: getBanner,
+  });
 
-    return (
-      <View style={styles.card}>
-  <TouchableOpacity
-    style={styles.cardImage}
-    onPress={() => navigation.navigate(AppRoutes.NewVisa)}
-  >
-    {/* Background image (SVG or Image) */}
-    <View style={StyleSheet.absoluteFillObject}>
-      <Icon width={deviceWidth - 30} height="100%" />
+  // ✅ Combine pinned + normal banners
+  const combinedBanners = [
+    ...(bannerData?.pinnedBanners || []),
+    ...(bannerData?.normalBanners || []),
+  ];
+
+ const renderCard = ({ item }: any) => {
+  return (
+    <View style={styles.card}>
+      <TouchableOpacity
+        style={styles.cardImage}
+        onPress={() => navigation.navigate(AppRoutes.NewVisa,{
+          bannerId:item?._id
+        })}
+        activeOpacity={0.9}
+      >
+        {/* Banner Image */}
+        <Image
+          source={{ uri: item.contentImage }}
+          style={StyleSheet.absoluteFillObject}
+          resizeMode="cover"
+        />
+
+        {/* Semi-transparent dark overlay */}
+        <View style={styles.darkOverlay} />
+
+        {/* Optional Badge (Top-right) */}
+        <View style={styles.badge}>
+          <Clock />
+          <Text style={styles.badgeText}>2h ago</Text>
+        </View>
+
+        {/* Text Overlay (Bottom-left) */}
+        <View style={styles.textOverlay}>
+          <Text style={styles.cardTitle}>{item.title}</Text>
+          <Text style={styles.cardSubtitle} numberOfLines={2}>
+            {item.description}
+          </Text>
+        </View>
+      </TouchableOpacity>
     </View>
+  );
+};
 
-    {/* Time Badge */}
-    <View style={styles.badge}>
-      <Clock/>
-      <Text style={styles.badgeText}>{item.time}</Text>
-    </View>
-
-    {/* Overlay text */}
-    <View style={styles.overlay}>
-
-      <Text style={styles.cardTitle}>{item.title}</Text>
-      <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
-    </View>
-  </TouchableOpacity>
-</View>
-
-    );
-  };
 
   return (
     <WrapperComponent>
       <View style={{ flex: 1, backgroundColor: "#fff", marginTop: 20 }}>
-        {/* Custom Header */}
+        {/* Header */}
         <View style={styles.header}>
           <View style={{ flexDirection: "row", gap: 20 }}>
-            <TouchableOpacity onPress={()=>navigation.navigate(AppRoutes.Profile)}> <MenuIcon width={24} height={24} /></TouchableOpacity>
-            
-            <Text style={styles.headerText}>Welcome Saleem</Text>
+            <TouchableOpacity onPress={() => navigation.navigate(AppRoutes.Profile)}>
+              <MenuIcon width={24} height={24} />
+            </TouchableOpacity>
+            <Text style={styles.headerText}>Welcome {user?.name}</Text>
           </View>
           <BellIcon width={24} height={24} />
         </View>
@@ -110,18 +137,23 @@ const Home = () => {
           </TouchableOpacity>
         </View>
 
-        {/* News List */}
-        <FlatList
-          data={newsData}
-          keyExtractor={(item) => item.id}
-          renderItem={renderCard}
-          contentContainerStyle={{ paddingBottom: 20, paddingHorizontal: 15 }}
-          showsVerticalScrollIndicator={false}
-        />
+        {/* Banners List */}
+        {isLoading ? (
+          <ActivityIndicator size="large" color="#000" style={{ marginTop: 20 }} />
+        ) : (
+          <FlatList
+            data={combinedBanners}
+            keyExtractor={(item) => item._id}
+            renderItem={renderCard}
+            contentContainerStyle={{ paddingBottom: 20, paddingHorizontal: 15 }}
+            showsVerticalScrollIndicator={false}
+          />
+        )}
       </View>
     </WrapperComponent>
   );
 };
+
 
 export default Home;
 
@@ -155,52 +187,57 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#676767",
   },
+
   card: {
     marginBottom: 15,
     borderRadius: 12,
     overflow: "hidden",
   },
   cardImage: {
-  width: deviceWidth  *0.95,
-  height: moderateScale(260),
-  borderRadius: 12,
-  overflow: "hidden",
-  justifyContent: "flex-end", // overlay bottom me rahega
-},
-
+    width: deviceWidth * 0.95,
+    height: moderateScale(220),
+    borderRadius: 12,
+    overflow: "hidden",
+    justifyContent: "flex-end",
+  },
+  darkOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.3)", // dark layer on image
+  },
   badge: {
     position: "absolute",
-    top: 10,
-    right: 40,
-    backgroundColor: "#fff",
+    top: 15,
+    right: 15,
+    backgroundColor: "rgba(255,255,255,0.9)",
+    borderRadius: 20,
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 20,
-    elevation: 2,
-    flexDirection:'row',
-    gap:5,
-    alignItems:'center'
+    gap: 5,
   },
   badgeText: {
     fontSize: moderateScale(10),
     fontFamily: FontConstants.Medium,
     color: "#000",
   },
-  overlay: {
-    padding: 15,
-    
+  textOverlay: {
+    position: "absolute",
+    bottom: 15,
+    left: 15,
+    right: 15,
   },
   cardTitle: {
     fontFamily: FontConstants.Bold,
     fontSize: moderateScale(16),
     color: "#fff",
- 
-    
   },
   cardSubtitle: {
     fontFamily: FontConstants.Medium,
-    fontSize: moderateScale(14),
-    color: "#fff",
-    
+    fontSize: moderateScale(13),
+    color: "#f5f5f5",
+    marginTop: 5,
   },
-});
+})
+
+

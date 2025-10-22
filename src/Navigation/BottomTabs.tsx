@@ -34,18 +34,21 @@ const BottomTabs = () => {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarShowLabel: true,
-        tabBarActiveTintColor: color.normalBlack,
-        tabBarInactiveTintColor: "#9CA3AF",
-        tabBarStyle: {
-          height: 80,
-        
-          paddingTop: 8,
-        },
-        tabBarLabelStyle: {
-          fontSize: 14,
-          fontFamily: FontConstants.Medium,
-        },
+    tabBarShowLabel: true,
+    tabBarActiveTintColor: color.normalBlack,
+    tabBarInactiveTintColor: "#9CA3AF",
+    tabBarLabelPosition: "below-icon", 
+    tabBarLabelStyle: {
+      fontSize: 10,
+      fontFamily: FontConstants.Regular,
+      flexWrap: "wrap",
+      textAlign: "center",
+    },
+    tabBarStyle: {
+      height: 90,
+      paddingBottom: 6,
+      paddingTop: 4,
+    },
         tabBarIcon: ({ focused }) => {
           switch (route.name) {
             case AppRoutes.Home:

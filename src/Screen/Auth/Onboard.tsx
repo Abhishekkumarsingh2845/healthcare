@@ -6,6 +6,7 @@ import {
   View,
   ViewToken,
   Dimensions,
+  Text,
 } from "react-native";
 import React, { useCallback, useRef, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,6 +23,8 @@ import { ONBOARD_DATA } from "../../Custom/ONBOARD_DATA";
 import { AppRoutes } from "../../Navigation/AppRoutes";
 import {
   ANDROID_BOTTOM_MARGIN,
+  scaleToDeviceHeight,
+  scaleToDeviceWidth,
 } from "../../utils/responsive";
 
 const { width: deviceWidth, height: deviceHeight } = Dimensions.get("window");
@@ -47,43 +50,54 @@ const Onboard = ({ navigation }: OnboardScreenProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
 
-  const _renderItem = useCallback(
-    ({ item }: { item: renderItemProps; index: number }) => {
-      const SvgImage = item.image;
-      return (
-        <View style={{  alignItems: "center",gap:20 }}>
-          {/* Image */}
-          <View style={styles.imgContainer}>
-            <SvgImage
-              width={deviceWidth}
-              height={"100%"}
-              preserveAspectRatio="xMidYMid meet"
-              style={styles.img}
-            />
-          </View>
+const _renderItem = useCallback(
+  ({ item }: { item: renderItemProps; index: number }) => {
+    const SvgImage = item.image;
+    return (
+      <View style={{ width: deviceWidth,}}>
+        {/* Image */}
+       
+          <SvgImage
+             width={scaleToDeviceHeight(deviceWidth)}
+   height={scaleToDeviceHeight(deviceHeight *0.55)}
 
+            preserveAspectRatio="xMidYMid meet"
+            style={styles.img}
+          />
+    
+
+      <View style={{alignItems:'center',paddingHorizontal:moderateVerticalScale(14),gap:scale(10)}}>
           {/* Title */}
-          <Typography
-            content={item.title}
-            fontSize={scale(deviceWidth * 0.07)}
-            fontFamily={FontConstants.SemiBold}
-            color={color.normalBlack}
-            style={styles.title}
-          />
+        {/* <Typography
+          content={item.title}
+          fontSize={scale(deviceWidth * 0.07)}
+          fontFamily={FontConstants.SemiBold}
+          color={color.normalBlack}
+          style={styles.title}
+        /> */}
+<Text 
+allowFontScaling={false}
+style={{fontSize:scale(26),fontFamily:FontConstants.SemiBold}}>
+  {item.title}
+</Text>
+        {/* Body */}
+        {/* <Typography
+          content={item.body}
+           fontSize={scaleToDeviceWidth(deviceWidth * (14 / 375))}
+          fontFamily={FontConstants.Regular}
+          color={color.normalBlack}
+          style={styles.body}
+        /> */}
+        <Text 
+        allowFontScaling={false}
+        style={{fontSize:scale(14), fontFamily:FontConstants.Regular,lineHeight:scale(28),}}>{item.body}</Text>
+      </View>
+      </View>
+    );
+  },
+  []
+);
 
-          {/* Body */}
-          <Typography
-            content={item.body}
-            fontSize={moderateVerticalScale(14)}
-            fontFamily={FontConstants.Regular}
-            color={color.normalBlack}
-            style={styles.body}
-          />
-        </View>
-      );
-    },
-    []
-  );
 
   const onViewableItemsChanged = ({
     viewableItems,
@@ -105,6 +119,11 @@ const Onboard = ({ navigation }: OnboardScreenProps) => {
       }
     }
   };
+// Yeh hook ke andar rakho
+const onViewRef = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+  const currentIndex = viewableItems?.[0]?.index ?? 0;
+  setActiveIndex(currentIndex);
+});
 
   return (
     <WrapperComponent>
@@ -139,12 +158,18 @@ const Onboard = ({ navigation }: OnboardScreenProps) => {
           ref={flatListRef}
           showsHorizontalScrollIndicator={false}
           horizontal
+          bounces={false}
           pagingEnabled
           data={ONBOARD_DATA}
           renderItem={_renderItem}
           keyExtractor={(item) => `row-${item.id}`}
-          onViewableItemsChanged={onViewableItemsChanged}
+ 
           viewabilityConfig={{ viewAreaCoveragePercentThreshold: 50 }}
+          onViewableItemsChanged={onViewRef.current}
+           snapToInterval={deviceWidth } // 👈 add this
+  decelerationRate="fast" 
+        
+  snapToAlignment="center"  
         />
 
         {/* Dots + Button */}
@@ -153,7 +178,7 @@ const Onboard = ({ navigation }: OnboardScreenProps) => {
             bottom:
               Platform.OS === "ios"
                 ? screenInset.bottom -20
-                : ANDROID_BOTTOM_MARGIN +20,
+                : ANDROID_BOTTOM_MARGIN ,
             width: deviceWidth,
             alignItems: "center",
           }}
@@ -192,30 +217,33 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   imgContainer: {
-    width: deviceWidth ,
-    height: deviceHeight * 0.45,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 60,
-  },
-  img: {
-    resizeMode: "contain",
-  },
-  title: {
-    textAlign: "center",
-    marginTop: 10,
-    marginBottom: 10,
-  },
-  body: {
-   color: "#6B6B6B",
-  lineHeight: moderateVerticalScale(26),
-          // 👈 center aligned
+  width: deviceWidth,
+  height: deviceHeight * 0.45,
+  justifyContent: "center",
+  alignItems: "center",
+  marginTop: 40,
+},
+img: {
+  resizeMode: "contain",
+},
+
+title: {
+  // textAlign: "center",
+  // marginTop: 10,
  
- 
-   
+},
+
+body: {
+  color: "#6B6B6B",
+  lineHeight: moderateVerticalScale(22),
+
+  width:deviceWidth // 👈 left-right se gap
+        
+},
+
 
  
-  },
+  
   dotView: {
     flexDirection: "row",
     justifyContent: "center",

@@ -25,7 +25,7 @@ const Splash = () => {
   return (
    <WrapperComponent>
     <View style={styles.mainView}>
-        <SplashLogo/>
+        <SplashLogo width={250} height={40}/>
     </View>
 
    </WrapperComponent>

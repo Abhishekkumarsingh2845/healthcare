@@ -31,10 +31,11 @@ const VisaTopCard: React.FC<VisaTopCardProps> = ({
        {/* Sub Info aligned with Title */}
 {/* Sub Info aligned */}
 <View style={styles.subInfo}>
-  <Text style={styles.subText}>
-    Application ID: <Text style={styles.value}>{applicationId}</Text>
-  </Text>
-
+    
+            <View style={{ flexDirection: "row", flexWrap: "nowrap" }}>
+    <Text style={styles.appIdLabel}>Application ID: </Text>
+    <Text style={styles.appIdValue}>{applicationId}</Text>
+  </View>
   {/* Agar Paid hai */}
   {status === "Paid" ? (
     <>
@@ -130,6 +131,19 @@ const styles = StyleSheet.create({
     color: color.normalBlack,
     marginLeft: 8
   },
+  appIdLabel: {
+  fontSize: moderateScale(14),
+  fontFamily: FontConstants.Regular,
+  color: "#555",
+},
+
+appIdValue: {
+  fontSize: moderateScale(14),
+  fontFamily: FontConstants.Regular,
+  color: color.normalBlack,
+  flexShrink: 0,   // kabhi cut na ho
+},
+
 subInfo: {
   marginLeft: 55,
   marginTop: 6,
@@ -166,8 +180,8 @@ divider: {
 },
 
   status: {
-    paddingHorizontal: 18,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     borderRadius: 14,
     backgroundColor: '#E3F0FF',
     alignSelf: 'flex-start'

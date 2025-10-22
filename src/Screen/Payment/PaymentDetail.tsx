@@ -12,6 +12,7 @@ import CustomButton from '../../Component/CustomBottom';
 import { color } from '../../utils/colors';
 import { FontConstants } from '../../utils/fonts';
 import { moderateScale } from 'react-native-size-matters';
+import { deviceWidth } from '../../utils/responsive';
 
 const PaymentDetail = () => {
   // 🔥 state rakhenge
@@ -59,7 +60,7 @@ const PaymentDetail = () => {
               OnButtonPress={() => setIsPaid(true)} // 👈 yaha se update hoga
             />
           )}
-
+ <View style={styles.divider} />
           {/* Case Manager */}
           <CaseManagerCard
             image="https://randomuser.me/api/portraits/women/44.jpg"
@@ -84,4 +85,10 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: color.buttonColor,
   },
+  divider: {
+  height: 1,
+  backgroundColor: '#C4C8CB',
+  marginVertical: 6,
+  width: deviceWidth*0.95,
+},
 });

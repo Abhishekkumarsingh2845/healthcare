@@ -85,7 +85,7 @@ const Notification = () => {
 
           {/* Privacy Note */}
           <LinearGradient
-  colors={['#FBFF2E', '#FFCCCC']}
+  colors={['#FFCCCC', '#f4f67fff']}
   start={{x: 0, y: 0}}
   end={{x: 1, y: 0}}
   style={styles.privacyContainer}

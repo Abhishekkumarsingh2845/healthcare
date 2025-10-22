@@ -26,7 +26,8 @@ const Profile = () => {
     <WrapperComponent>
     <View style={styles.container}>
       {/* Header */}
-      <CustomHeader title='Profile' titleStyle={{fontFamily:FontConstants.SemiBold,fontSize:moderateScale(16)}}/>
+      <CustomHeader title='Profile' titleStyle={{fontFamily:FontConstants.SemiBold,fontSize:moderateScale(16)}}
+      showBackArrow/>
 
       {/* Profile Image */}
       <View style={styles.imageContainer}>

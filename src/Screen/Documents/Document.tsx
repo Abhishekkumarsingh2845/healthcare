@@ -8,6 +8,7 @@ import UploadModal from "../../Custom/UploadModal";
 import { FontConstants } from "../../utils/fonts";
 import { moderateScale, scale } from "react-native-size-matters";
 import WrapperComponent from "../../Component/WrapperComponent";
+import CustomHeader from "../../Custom/CustomHeader";
 
 const Document = () => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -34,6 +35,7 @@ const Document = () => {
       status: "Rejected",
       subtitle: "Document unclear – please resubmit",
       file: "bank_statement.pdf",
+     showFeedback: true,
     },
     {
       id: "4",
@@ -55,7 +57,7 @@ const Document = () => {
     <WrapperComponent>
     <View style={styles.container}>
       {/* Header */}
-      <Text style={styles.mainHeader}>Document Status</Text>
+    <CustomHeader title='Document Status' showBackArrow titleStyle={{fontFamily:FontConstants.SemiBold,fontSize:moderateScale(16)}}/>
 
       {/* Top Info */}
       {/* Top Info */}
@@ -91,7 +93,7 @@ const Document = () => {
       <FlatList
         data={documents}
         keyExtractor={(item) => item.id}
-          showsVerticalScrollIndicator={false}
+          showsVerticalScrollIndicator={false} 
         renderItem={({ item }) => (
           <DocumentCard
             title={item.title}
@@ -101,7 +103,10 @@ const Document = () => {
             onUploadPress={() => {
               setSelectedDoc(item);
               setModalVisible(true);
+            
             }}
+             showFeedback={item.showFeedback || false} 
+          
             
           />
         )}

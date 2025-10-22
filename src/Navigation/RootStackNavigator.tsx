@@ -22,6 +22,8 @@ import Privacy from "../Screen/Account/Privacy";
 import About from "../Screen/Account/About";
 import BottomTabs from "./BottomTabs";
 import Profile from "../Screen/Account/Profile";
+import WebViewScreen from "../Screen/Home/WebViewScreen";
+
 
 const RootStackNavigator = () => {
   const Stack = createNativeStackNavigator();
@@ -49,6 +51,7 @@ const RootStackNavigator = () => {
       <Stack.Screen name={AppRoutes.Privacy} component={Privacy} />
       <Stack.Screen name={AppRoutes.About} component={About} />
             <Stack.Screen name={AppRoutes.Profile} component={Profile} />
+            <Stack.Screen name={AppRoutes.WebView} component={WebViewScreen} />
 
 
     </Stack.Navigator>

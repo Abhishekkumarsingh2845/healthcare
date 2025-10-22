@@ -15,6 +15,7 @@ type Props = {
   subtitle: string;
   fileName?: string | null;
   onUploadPress: () => void;
+  showFeedback:boolean
 };
 
 const DocumentCard = ({
@@ -23,6 +24,7 @@ const DocumentCard = ({
   subtitle,
   fileName,
   onUploadPress,
+  showFeedback
 }: Props) => {
   const getStatusColor = () => {
     switch (status) {
@@ -57,7 +59,7 @@ const DocumentCard = ({
         status === "Not Uploaded" && { borderStyle: "dashed" },
       ]}
     >
-      <View style={styles.rowBetween}>
+      <View style={styles.rowBetween}> 
         <Text style={styles.cardTitle}>{title}</Text>
         <View style={styles.row}>
           {renderStatusIcon()}
@@ -73,6 +75,7 @@ const DocumentCard = ({
       <Text style={styles.cardSubtitle}>{subtitle}</Text>
 
       {fileName && <Text style={styles.fileName}>{fileName}</Text>}
+    {showFeedback && <TouchableOpacity><Text style={{fontFamily:FontConstants.SemiBold,fontSize:scale(12), textDecorationLine: 'underline',}}>View feedBack</Text></TouchableOpacity>}
 
       {(status === "Rejected" || status === "Not Uploaded") && (
         <TouchableOpacity style={styles.uploadBtn} onPress={onUploadPress}>

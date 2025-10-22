@@ -33,8 +33,8 @@ const styles = StyleSheet.create({
     marginBottom: scale(15),
   },
   label: {
-    fontSize: scale(13),
-    fontFamily: FontConstants.Medium,
+    fontSize: scale(14),
+    fontFamily: FontConstants.SemiBold,
     color: color.normalBlack,
     marginBottom: scale(6),
   },

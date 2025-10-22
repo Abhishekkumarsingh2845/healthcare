@@ -56,7 +56,7 @@ const CreateApplication = () => {
       {/* Phone Number */}
       {/* Phone Number */}
 {/* Phone Number */}
-<Text style={styles.label}>Mobile Number</Text>
+<Text style={styles.label}>Phone Number</Text>
 <View style={styles.phoneRow}>
   {/* Country Code */}
   <TouchableOpacity style={styles.countryContainer}>
@@ -97,8 +97,8 @@ const CreateApplication = () => {
       {/* Submit Button */}
       <CustomButton title="Submit Application"
       customStyle={{backgroundColor:color.buttonColor,
-        height:moderateScale(56),
-        top:20
+        height:moderateScale(52),
+        
       }}/>
     </ScrollView>
     </WrapperComponent>
@@ -155,14 +155,15 @@ dropdownIcon: {
 
 phoneInput: {
   flex: 1,
-  height: scaleToDeviceHeight(48),
+  height: scaleToDeviceHeight(52),
 
 borderWidth:1,
 borderColor:'#EAEAEA',
-  paddingHorizontal: scaleToDeviceWidth(20),
+
   backgroundColor: "#fff",
   borderRadius: scaleToDeviceWidth(12), // ✅ full rounded box
-  fontSize: moderateScale(14),
+  fontSize: moderateScale(16),
+  textAlign:'center',
   color: color.lightBlack,
   fontFamily: FontConstants.Regular,
 },

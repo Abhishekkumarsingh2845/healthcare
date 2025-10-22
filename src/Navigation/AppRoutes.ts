@@ -18,7 +18,8 @@ export enum AppRoutes{
     Terms='Terms',
     Privacy='Privacy',
     About='About',
-    Profile='Profile'
+    Profile='Profile',
+    WebView='WebViewScreen'
     
 
 }
