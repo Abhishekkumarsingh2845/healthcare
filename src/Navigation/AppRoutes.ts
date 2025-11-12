@@ -19,7 +19,8 @@ export enum AppRoutes{
     Privacy='Privacy',
     About='About',
     Profile='Profile',
-    WebView='WebViewScreen'
+    WebView='WebViewScreen',
+    PermissionNotification='PermissionNotification'
     
 
 }

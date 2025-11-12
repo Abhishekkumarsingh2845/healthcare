@@ -10,13 +10,17 @@ type Props = {
   value: string;
   onChangeText: (text: string) => void;
   secureTextEntry?: boolean;
+  onfocusprops?: ()=>void;
+  capital?:"none" | "sentences" | "words" | "characters";
 };
 
-const CustomTextInput = ({ label, placeholder, value, onChangeText, secureTextEntry }: Props) => {
+const CustomTextInput = ({ label, placeholder, value, onChangeText, secureTextEntry,onfocusprops,capital }: Props) => {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
+  
+      onFocus={onfocusprops}
         placeholder={placeholder}
         placeholderTextColor={"#999"}
         value={value}

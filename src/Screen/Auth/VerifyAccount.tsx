@@ -1,13 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+} from 'react-native';
 
 import { useNavigation, useRoute } from '@react-navigation/native';
-import ResendIcon from  '../../assets/images/Loader.svg'
+import ResendIcon from '../../assets/images/Loader.svg';
 import CustomHeader from '../../Custom/CustomHeader';
 import WrapperComponent from '../../Component/WrapperComponent';
 import { FontConstants } from '../../utils/fonts';
 import { moderateScale, scale } from 'react-native-size-matters';
-import { scaleToDeviceWidth } from '../../utils/responsive';
+import {
+  scaleToDeviceHeight,
+  scaleToDeviceWidth,
+} from '../../utils/responsive';
 import CustomButton from '../../Component/CustomBottom';
 import { color } from '../../utils/colors';
 
@@ -15,29 +26,44 @@ import { useMutation } from '@tanstack/react-query';
 import { resendOtp, verifyOtp } from '../../Api/Auth/auth';
 import Toast from 'react-native-toast-message';
 import { AppRoutes } from '../../Navigation/AppRoutes';
-
+import { useDispatch } from 'react-redux';
+import { setCredentials } from '../../Redux/slices/authSlice';
 
 const VerifyAccount = () => {
   const navigation = useNavigation();
   const route = useRoute<any>();
-  const email = route.params?.email || ""; // ✅ get email from params
-  const fromCreateAccount = route.params?.fromCreateAccount || false;
+  const email = route.params?.email || ''; // ✅ get email from params
+  const result = route.params?.result || null;
 
+  console.log('result in verify account::', result);
+
+  const dispatch = useDispatch();
+  const fromCreateAccount = route.params?.fromCreateAccount || false;
+  useEffect(() => {
+    if (result) {
+      Toast.show({
+        type: 'info',
+        text1: 'Your OTP',
+        text2: `OTP: ${result}`,
+        visibilityTime: 8645358000,
+      });
+    }
+  }, [result]);
   const [timer, setTimer] = useState(30);
   const [isResending, setIsResending] = useState(false);
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const inputRefs = useRef<any[]>([]);
 
   // ✅ Handle Login navigation (same as before)
   const handleLogin = () => {
     if (fromCreateAccount) {
-      navigation.navigate(AppRoutes.TravelInfo,{
-        email:email
-      })
+      navigation.navigate(AppRoutes.TravelInfo, {
+        email: email,
+      });
     } else {
       navigation.reset({
         index: 0,
-        routes: [{ name: "MainTabs", params: { screen: AppRoutes.Home } }],
+        routes: [{ name: 'MainTabs', params: { screen: AppRoutes.Home } }],
       });
     }
   };
@@ -45,7 +71,7 @@ const VerifyAccount = () => {
   // ✅ Timer logic
   useEffect(() => {
     if (timer > 0) {
-      const interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
+      const interval = setInterval(() => setTimer(prev => prev - 1), 1000);
       return () => clearInterval(interval);
     }
   }, [timer]);
@@ -59,61 +85,74 @@ const VerifyAccount = () => {
   };
 
   const handleKeyPress = (e: any, index: number) => {
-    if (e.nativeEvent.key === "Backspace" && !otp[index] && index > 0) {
+    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
       inputRefs.current[index - 1].focus();
     }
   };
 
   // ✅ Resend OTP mutation
- const resendMutation = useMutation({
-  mutationFn: (payload: { email: string }) => resendOtp(payload),
-  onSuccess: (res) => {
-    Toast.show({
-      type: 'success',
-      text1: 'Success',
-      text2: res?.message || 'OTP sent successfully',
-    });
-    setTimer(30);
-  },
-  onError: (err: any) => {
-    Toast.show({
-      type: 'error',
-      text1: 'Error',
-      text2: err?.response?.data?.message || 'Failed to resend OTP',
-    });
-  },
-  onSettled: () => setIsResending(false),
-});
+  const resendMutation = useMutation({
+    mutationFn: (payload: { email: string }) => resendOtp(payload),
+    onSuccess: res => {
+      console.log('✅ Resend OTP Success Response:', res);
+      // Toast.show({
+      //   type: 'success',
+      //   text1: 'Success',
+      //   text2: String(res) || 'OTP sent successfully',
+      //   visibilityTime: 9000,
+      // });
+      setTimer(30);
+    },
+    onError: (err: any) => {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: err?.response?.data?.message || 'Failed to resend OTP',
+      });
+    },
+    onSettled: () => setIsResending(false),
+  });
   const handleResend = () => {
+    setOtp(['', '', '', '', '', '']);
     if (isResending) return;
     setIsResending(true);
     resendMutation.mutate({ email });
   };
 
   // ✅ Verify OTP mutation
- const verifyMutation = useMutation({
-  mutationFn: (payload: { email: string; otp: string }) => verifyOtp(payload),
-  onSuccess: (data) => {
-    Toast.show({
-      type: 'success',
-      text1: 'Success',
-      text2: 'OTP verified successfully',
-    });
-    handleLogin(); // ✅ proceed after verify
-  },
-  onError: (err: any) => {
-    Toast.show({
-      type: 'error',
-      text1: 'Error',
-      text2: err?.response?.data?.message || 'Invalid OTP',
-    });
-  },
-})
+  const verifyMutation = useMutation({
+    mutationFn: (payload: { email: string; otp: string }) => verifyOtp(payload),
+    onSuccess: data => {
+      console.log('✅ Verify OTP success response:', data); // 👈 log success response here
+      dispatch(
+        setCredentials({
+          token: data.token || '', // if your API returns token
+          user: data?.user || null,
+        }),
+      );
+      // Toast.show({
+      //   type: 'success',
+      //   text1: 'Success',
+      //   text2: 'OTP verified successfully',
+      // });
+
+      handleLogin(); // ✅ proceed after verify
+    },
+    onError: (err: any) => {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: err?.response?.data?.message || 'Invalid OTP',
+      });
+    },
+  });
+
   const handleVerify = () => {
-    const otpCode = otp.join("");
-    console.log("otpcodde::",otpCode)
+    const otpCode = otp.join('');
+    console.log('otpcodde::', otpCode);
+
     if (otpCode.length !== 6) {
-      Alert.alert("Error", "Please enter 6-digit OTP");
+      Alert.alert('Error', 'Please enter 6-digit OTP');
       return;
     }
     verifyMutation.mutate({ email, otp: otpCode });
@@ -133,11 +172,10 @@ const VerifyAccount = () => {
           subtitleStyle={{
             fontFamily: FontConstants.Regular,
             fontSize: moderateScale(14),
-            textAlign: "left",
+            textAlign: 'left',
             lineHeight: 26,
           }}
           showBackArrow
-          title2="Edit"
         />
 
         {/* OTP Inputs */}
@@ -145,13 +183,13 @@ const VerifyAccount = () => {
           {otp.map((digit, index) => (
             <TextInput
               key={index}
-              ref={(ref) => (inputRefs.current[index] = ref)}
+              ref={ref => (inputRefs.current[index] = ref)}
               style={styles.otpBox}
               maxLength={1}
               keyboardType="number-pad"
               value={digit}
-              onChangeText={(text) => handleChange(text, index)}
-              onKeyPress={(e) => handleKeyPress(e, index)}
+              onChangeText={text => handleChange(text, index)}
+              onKeyPress={e => handleKeyPress(e, index)}
             />
           ))}
         </View>
@@ -162,7 +200,10 @@ const VerifyAccount = () => {
             00:{timer < 10 ? `0${timer}` : timer}
           </Text>
         ) : (
-          <TouchableOpacity style={styles.resendContainer} onPress={handleResend}>
+          <TouchableOpacity
+            style={styles.resendContainer}
+            onPress={handleResend}
+          >
             {isResending ? (
               <ActivityIndicator size="small" color="#0D1B2A" />
             ) : (
@@ -176,14 +217,14 @@ const VerifyAccount = () => {
 
         {/* Verify Button */}
         <CustomButton
-          title={verifyMutation.isPending ? "Verifying..." : "Login"}
+          title={verifyMutation.isPending ? 'Verifying...' : 'Login'}
           OnButtonPress={handleVerify}
           customStyle={styles.loginBtn}
         />
       </View>
     </WrapperComponent>
   );
-}
+};
 
 export default VerifyAccount;
 
@@ -217,19 +258,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     marginBottom: 15,
-    top:20
-    
+    top: 20,
   },
   otpBox: {
-    width:65,
-    height: 65,
+    width: scaleToDeviceWidth(60),
+    height: scaleToDeviceHeight(60),
     borderWidth: 1,
     borderColor: '#D9DCE0',
     borderRadius: 20,
     textAlign: 'center',
     fontSize: moderateScale(32),
-    color:'#B0B6BE',
-    alignSelf:'center',
+    color: color.normalBlack,
+    alignSelf: 'center',
     backgroundColor: '#FDFDFD',
   },
   timerText: {
@@ -238,25 +278,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#0D1B2A',
-    top:10
+    top: 10,
   },
   resendContainer: {
-    
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 10,
-    top:20
+    top: 20,
   },
   resendText: {
     fontSize: moderateScale(14),
-   fontFamily:FontConstants.Medium,
+    fontFamily: FontConstants.Medium,
     color: color.normalBlack,
   },
   loginBtn: {
     backgroundColor: '#1D2D44',
     paddingVertical: 15,
     borderRadius: 12,
-   top:150
+    top: 150,
   },
   loginText: {
     color: '#fff',

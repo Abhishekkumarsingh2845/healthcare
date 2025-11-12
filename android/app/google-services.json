@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "650294196211",
+    "project_id": "evisapro-4f93a",
+    "storage_bucket": "evisapro-4f93a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:650294196211:android:dd17cc2251da6cee300486",
+        "android_client_info": {
+          "package_name": "com.evisapro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6wBCIU4XvE9RZexjNtXcOJc4hED4ZkQU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -12,12 +12,16 @@ import {
 } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useRoute, useNavigation } from '@react-navigation/native';
-import { moderateVerticalScale } from 'react-native-size-matters';
+import {
+  moderateScale,
+  moderateVerticalScale,
+} from 'react-native-size-matters';
 
 import WrapperComponent from '../../Component/WrapperComponent';
 import CustomHeader from '../../Custom/CustomHeader';
 import { FontConstants } from '../../utils/fonts';
 import { getBannerDetail } from '../../Api/Home/home';
+import RenderHTML from 'react-native-render-html';
 
 const { width, height } = Dimensions.get('window');
 
@@ -26,12 +30,17 @@ export default function VisaScreen() {
   const navigation = useNavigation<any>();
   const { bannerId } = route.params;
 
-  const { data: bannerDetail, isLoading, error } = useQuery({
+  const {
+    data: bannerDetail,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['bannerDetail', bannerId],
     queryFn: () => getBannerDetail(bannerId),
     enabled: !!bannerId,
   });
 
+  console.log('btnText', bannerDetail?.btnText);
   if (isLoading) {
     return (
       <WrapperComponent>
@@ -53,15 +62,22 @@ export default function VisaScreen() {
   }
 
   const banner = bannerDetail?.data || bannerDetail;
+  console.log({ banner });
 
   return (
     <WrapperComponent>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Header */}
         <CustomHeader
-          title={banner?.title || 'Banner Detail'}
+          title={banner?.title.slice(0, 20) || 'Banner Detail'}
           showBackArrow
-          titleStyle={{ fontFamily: FontConstants.SemiBold, fontSize: moderateVerticalScale(16) }}
+          titleStyle={{
+            fontFamily: FontConstants.SemiBold,
+            fontSize: moderateVerticalScale(16),
+          }}
         />
 
         {/* Banner Image */}
@@ -80,9 +96,32 @@ export default function VisaScreen() {
 
         {/* Content */}
         <View style={styles.content}>
-          <Text style={styles.heading}>{banner?.title}</Text>
-          <Text style={styles.paragraph}>{banner?.description}</Text>
-          {banner?.content && <Text style={[styles.paragraph, { marginTop: 10 }]}>{banner.content}</Text>}
+          {/* <Text style={styles.heading}>{banner?.title}</Text> */}
+          <RenderHTML
+            source={{ html: banner?.title }}
+            baseStyle={{
+              fontSize: 16,
+              fontFamily: FontConstants.SemiBold,
+              color: '#0B1B2B',
+              marginBottom: 8,
+            }}
+          />
+          {/* <Text style={styles.paragraph}>{banner?.description}</Text> */}
+          <RenderHTML
+            source={{ html: banner?.description }}
+            baseStyle={{
+              fontSize: 13,
+              lineHeight: 20,
+              color: '#666',
+              fontFamily: FontConstants.Regular,
+              marginBottom: 12,
+            }}
+          />
+          {banner?.content && (
+            <Text style={[styles.paragraph, { marginTop: 10 }]}>
+              {banner.content}
+            </Text>
+          )}
 
           {banner?.extraInfo && (
             <>
@@ -105,7 +144,18 @@ export default function VisaScreen() {
               }
               style={styles.readMoreBtn}
             >
-              <Text style={styles.readMoreText}>Read Full Article</Text>
+              <Text style={styles.readMoreText}>
+                {banner?.btnText || 'Read More Article'}
+              </Text>
+              {/* <RenderHTML
+                source={{ html: banner?.btnText || 'Read More Article' }}
+                baseStyle={{
+                  fontFamily: FontConstants.Medium,
+                  fontSize: moderateScale(13),
+                  color: '#f5f5f5',
+                  marginTop: 5,
+                }}
+              /> */}
             </TouchableOpacity>
           )}
         </View>
@@ -119,11 +169,37 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: 20 },
   imageWrap: { paddingHorizontal: 16, marginTop: 10 },
   content: { paddingHorizontal: 20, paddingTop: 18 },
-  heading: { fontSize: 16, fontFamily: FontConstants.SemiBold, color: '#0B1B2B', marginBottom: 8 },
-  paragraph: { fontSize: 13, lineHeight: 20, color: '#666', fontFamily: FontConstants.Regular, marginBottom: 12 },
-  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8, marginBottom: 8 },
-  sectionAccent: { width: 4, height: 20, backgroundColor: '#2F8BFF', borderRadius: 2, marginRight: 10 },
-  sectionTitle: { fontSize: 14, fontFamily: FontConstants.SemiBold, color: '#0B1B2B' },
+  heading: {
+    fontSize: 16,
+    fontFamily: FontConstants.SemiBold,
+    color: '#0B1B2B',
+    marginBottom: 8,
+  },
+  paragraph: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#666',
+    fontFamily: FontConstants.Regular,
+    marginBottom: 12,
+  },
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  sectionAccent: {
+    width: 4,
+    height: 20,
+    backgroundColor: '#2F8BFF',
+    borderRadius: 2,
+    marginRight: 10,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontFamily: FontConstants.SemiBold,
+    color: '#0B1B2B',
+  },
   readMoreBtn: {
     marginTop: 15,
     padding: 10,
